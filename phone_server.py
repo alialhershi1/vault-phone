@@ -567,7 +567,10 @@ def unlock():
         if not valid:
             valid = verify(aes)
     except Exception as e:
-        return ("Vault check failed: " + str(e)[:250]), 503
+        # Keep the browser response useful while recording the actual cause in Render logs.
+        detail = str(e).replace("\\n", " ")[:220]
+        print("vault unlock check failed: %s: %s" % (type(e).__name__, detail), flush=True)
+        return ("Vault check failed (%s): %s" % (type(e).__name__, detail)), 503
     if not valid:
         FAILS.append(now)
         time.sleep(0.5)
